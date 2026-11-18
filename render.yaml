@@ -1,0 +1,113 @@
+# ==============================================================================
+# Render.com Blueprint Infrastructure Specification
+# MASHUPKGRID ISP / MashupHost Billing System
+# ==============================================================================
+
+databases:
+  - name: mashupkgrid-db
+    databaseName: mashupkgrid_isp
+    user: mashupkgrid
+    plan: standard # Or free / starter based on your Render tier
+    region: frankfurt # Choose oregon, frankfurt, ohio, or singapore
+
+services:
+  # ----------------------------------------------------------------------------
+  # 1. Redis Cache & Queue Backend (for BullMQ billing workers & auth sessions)
+  # ----------------------------------------------------------------------------
+  - type: redis
+    name: mashupkgrid-redis
+    region: frankfurt
+    plan: starter
+    ipAllowList: [] # Only internal private network access
+
+  # ----------------------------------------------------------------------------
+  # 2. Fastify REST API Backend
+  # ----------------------------------------------------------------------------
+  - type: web
+    name: mashupkgrid-api
+    region: frankfurt
+    env: docker
+    dockerfilePath: infrastructure/docker/api.Dockerfile
+    plan: starter
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: API_PORT
+        value: 4000
+      - key: API_HOST
+        value: 0.0.0.0
+      - key: TRUST_PROXY
+        value: "true"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mashupkgrid-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: mashupkgrid-redis
+          property: connectionString
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_PEPPER
+        generateValue: true
+      - key: ENCRYPTION_KEY
+        generateValue: true
+      - key: CORS_ORIGIN
+        value: "*"
+      - key: APP_API_PUBLIC_URL
+        fromService:
+          type: web
+          name: mashupkgrid-api
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: ENABLE_WIREGUARD_REMOTE_ACCESS
+        value: "false"
+
+  # ----------------------------------------------------------------------------
+  # 3. Next.js Web Billing Dashboard & Customer Portal
+  # ----------------------------------------------------------------------------
+  - type: web
+    name: mashupkgrid-web
+    region: frankfurt
+    env: docker
+    dockerfilePath: infrastructure/docker/web.Dockerfile
+    plan: starter
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: WEB_PORT
+        value: 3000
+      - key: NEXT_PUBLIC_API_URL
+        fromService:
+          type: web
+          name: mashupkgrid-api
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: NEXT_PUBLIC_PLATFORM_BASE_DOMAIN
+        value: onrender.com
+
+  # ----------------------------------------------------------------------------
+  # 4. Background Billing & Payment Reconciliation Worker
+  # ----------------------------------------------------------------------------
+  - type: worker
+    name: mashupkgrid-worker
+    region: frankfurt
+    env: docker
+    dockerfilePath: infrastructure/docker/worker.Dockerfile
+    plan: starter
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: WORKER_CONCURRENCY
+        value: "5"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mashupkgrid-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: mashupkgrid-redis
+          property: connectionString
+      - key: ENABLE_EMBEDDED_RADIUS_SERVER
+        value: "false"
