@@ -14,28 +14,33 @@ export function whatsappLink(message: string): string {
   return `https://wa.me/${SUPPORT_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }
 
-/** The square "M" mark. Drawn as SVG rather than using /logo.jpg: that file is a glowing neon
- *  render on a black background that cannot sit on a white header, and it still carries the old
- *  product name. */
+/** Option B — Hex-Grid Network Core mark for MashupHost (Indigo -> Cyan gradient). */
 export function LogoMark({ size = 32, className = "" }: { size?: number; className?: string }) {
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 32 32"
+      viewBox="0 0 96 96"
       fill="none"
       aria-hidden="true"
       className={className}
     >
-      <rect width="32" height="32" rx="7" fill="#1d4ed8" />
+      <defs>
+        <linearGradient id="mhHexMark" x1="12" y1="8" x2="84" y2="88" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#4F46E5" />
+          <stop offset="100%" stopColor="#06B6D4" />
+        </linearGradient>
+      </defs>
+      <polygon points="48,6 84,27 84,69 48,90 12,69 12,27" fill="url(#mhHexMark)" />
       <path
-        d="M8.5 22.5V10.2c0-.5.6-.8 1-.4l6.5 6.9 6.5-6.9c.4-.4 1-.1 1 .4v12.3"
-        stroke="#fff"
-        strokeWidth="2.4"
+        d="M48 20V48M48 48L72 62M48 48L24 62"
+        stroke="#FFFFFF"
+        strokeWidth="5"
         strokeLinecap="round"
-        strokeLinejoin="round"
+        opacity="0.95"
       />
-      <circle cx="16" cy="22.5" r="1.9" fill="#34d399" />
+      <circle cx="48" cy="48" r="9.5" fill="#FFFFFF" />
+      <circle cx="48" cy="48" r="4" fill="#4F46E5" />
     </svg>
   );
 }
@@ -45,9 +50,12 @@ export function Logo({ inverted = false, className = "" }: { inverted?: boolean;
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       <LogoMark />
       <span
-        className={`text-[1.2rem] font-semibold tracking-[-0.02em] ${inverted ? "text-white" : "text-slate-950"}`}
+        className={`text-[1.2rem] font-bold tracking-[-0.02em] ${inverted ? "text-white" : "text-slate-950"}`}
       >
-        Mashup<span className={inverted ? "text-blue-400" : "text-blue-700"}>Host</span>
+        Mashup
+        <span className="bg-gradient-to-r from-indigo-500 to-cyan-500 bg-clip-text text-transparent">
+          Host
+        </span>
       </span>
     </span>
   );

@@ -37,7 +37,7 @@ export function LandingMaintenanceScreen({ config, onBypass }: Props) {
       <header className="relative z-10 mx-auto w-full max-w-6xl px-6 py-6 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-xl overflow-hidden shadow-lg shadow-amber-500/20 ring-1 ring-amber-500/40 bg-slate-950 flex items-center justify-center">
-            <img src="/logo.jpg" alt="MashupHost Logo" className="h-full w-full object-cover" />
+            <img src="/favicon.svg" alt="MashupHost Logo" className="h-full w-full object-contain" />
           </div>
           <div>
             <div className="flex items-center gap-2">

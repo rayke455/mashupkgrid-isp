@@ -42,8 +42,8 @@ export const metadata: Metadata = {
   ],
   manifest: "/manifest.webmanifest",
   icons: {
-    icon: "/logo.jpg",
-    apple: "/logo.jpg",
+    icon: "/favicon.svg",
+    apple: "/favicon.svg",
   },
   alternates: { canonical: "/" },
   openGraph: {

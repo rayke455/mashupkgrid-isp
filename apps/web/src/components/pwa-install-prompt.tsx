@@ -47,7 +47,7 @@ export function PwaInstallPrompt() {
     <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:max-w-sm z-50 animate-in slide-in-from-bottom-5 duration-300">
       <div className="rounded-2xl border border-cyan-500/40 bg-slate-950/95 p-4 shadow-2xl backdrop-blur-xl flex items-center gap-3.5 ring-1 ring-cyan-500/20">
         <div className="h-10 w-10 shrink-0 rounded-xl overflow-hidden ring-1 ring-cyan-500/50 bg-slate-900 flex items-center justify-center">
-          <img src="/logo.jpg" alt="Mashupkgrid Logo" className="h-full w-full object-cover" />
+          <img src="/favicon.svg" alt="MashupHost Logo" className="h-full w-full object-contain" />
         </div>
 
         <div className="flex-1 min-w-0 font-sans">

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 92" width="430" height="92" fill="none">
+  <defs>
+    <linearGradient id="mhHexLight" x1="10" y1="10" x2="82" y2="82" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#0891B2"/>
+    </linearGradient>
+  </defs>
+  <polygon points="46,7 80,26.5 80,65.5 46,85 12,65.5 12,26.5" fill="url(#mhHexLight)"/>
+  <path d="M46 20V46M46 46L68 58.5M46 46L24 58.5" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" opacity="0.92"/>
+  <circle cx="46" cy="46" r="8.5" fill="#FFFFFF"/>
+  <circle cx="46" cy="46" r="3.5" fill="#4F46E5"/>
+  <text x="106" y="52" font-family="Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="35" font-weight="700" letter-spacing="-0.8" fill="#0F172A">
+    Mashup<tspan fill="url(#mhHexLight)">Host</tspan>
+  </text>
+  <text x="108" y="73" font-family="Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="11" font-weight="600" letter-spacing="3.4" fill="#64748B">
+    ISP CLOUD &amp; BILLING
+  </text>
+</svg>

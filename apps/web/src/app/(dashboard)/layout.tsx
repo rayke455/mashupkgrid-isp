@@ -157,7 +157,7 @@ function DashboardShell({ children }: { children: ReactNode }) {
         >
           {/* Brand Header */}
           <div className="flex h-14 items-center gap-3 border-b border-obsidian-800 px-4">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-sm font-semibold text-white">M</div>
+            <img src="/favicon.svg" alt="MashupHost" className="h-8 w-8 shrink-0" />
             <div className="min-w-0 flex-1">
               <span className="block truncate text-sm font-semibold text-white">MashupHost</span>
               <span className="block truncate text-xs text-slate-500">{user.tenantId ? user.tenantSlug ?? t.operator : t.platformAdmin}</span>
