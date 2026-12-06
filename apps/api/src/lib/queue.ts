@@ -85,7 +85,38 @@ export async function enqueueSendCustomerMessage(data: SendCustomerMessageJob): 
   await emailQueue.add(JOB_NAMES.sendCustomerMessage, data, { attempts: 1, removeOnComplete: 1000, removeOnFail: 2000 });
 }
 
+async function sendViaResend(params: { to: string; subject: string; text: string; html: string }): Promise<boolean> {
+  if (!env.RESEND_API_KEY) return false;
+  const from = env.RESEND_FROM || env.SMTP_FROM || "MashupHost <noreply@mashuphost.tech>";
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ from, to: [params.to], subject: params.subject, html: params.html, text: params.text }),
+    });
+    if (!res.ok) {
+      const body = await res.text().catch(() => "");
+      console.error(`[email] Direct Resend send failed (${res.status}): ${body}`);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error("[email] Direct Resend request error:", err);
+    return false;
+  }
+}
+
 export async function enqueueSendEmailOtp(data: SendEmailOtpJob): Promise<void> {
+  const sent = await sendViaResend({
+    to: data.email,
+    subject: `Your MashupHost Verification Code: ${data.code}`,
+    text: `Your verification code is: ${data.code}\n\nThis code will expire in 10 minutes.\nDo not share this code with anyone.\n\n— MashupHost`,
+    html: `<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 24px; color: #1e293b; background-color: #ffffff; border-radius: 8px; border: 1px solid #e2e8f0;"><h3 style="color: #4f46e5; margin-top: 0;">MashupHost Verification Code</h3><p style="font-size: 14px; color: #475569;">Use the following 6-digit verification code to continue:</p><div style="text-align: center; margin: 24px 0; background-color: #f1f5f9; padding: 18px; border-radius: 8px;"><span style="font-size: 32px; font-weight: 700; letter-spacing: 6px; font-family: monospace; color: #0f172a;">${data.code}</span></div><p style="font-size: 13px; color: #64748b;">This code expires in 10 minutes. If you did not request it, you can ignore this email.</p></div>`,
+  });
+  if (sent) return;
   await emailQueue.add(JOB_NAMES.sendEmailOtp, data, {
     attempts: 3,
     backoff: { type: "exponential", delay: 3000 },
@@ -95,6 +126,14 @@ export async function enqueueSendEmailOtp(data: SendEmailOtpJob): Promise<void> 
 }
 
 export async function enqueueSendVerificationEmail(data: SendVerificationEmailJob): Promise<void> {
+  const verifyUrl = `${env.APP_WEB_URL}/verify-email?token=${encodeURIComponent(data.verificationToken)}`;
+  const sent = await sendViaResend({
+    to: data.email,
+    subject: "Verify your MashupHost account",
+    text: `Welcome to MashupHost!\n\nVerify your account by opening this link:\n${verifyUrl}\n\nThis link expires in 24 hours.`,
+    html: `<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 560px; margin: 24px auto; padding: 28px; color: #1e293b; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0;"><h2 style="color: #0f172a; margin-top: 0;">Confirm your email address</h2><p style="font-size: 14px; color: #475569;">Welcome to MashupHost! Click below to confirm <strong>${data.email}</strong>:</p><div style="text-align: center; margin: 24px 0;"><a href="${verifyUrl}" style="background: #4f46e5; color: #ffffff; padding: 12px 28px; font-size: 14px; font-weight: 600; text-decoration: none; border-radius: 8px; display: inline-block;">Verify Email Address</a></div><p style="font-size: 12px; color: #64748b;">Or copy this link: <a href="${verifyUrl}" style="color: #4f46e5;">${verifyUrl}</a></p></div>`,
+  });
+  if (sent) return;
   await emailQueue.add(JOB_NAMES.sendVerificationEmail, data, {
     attempts: 5,
     backoff: { type: "exponential", delay: 5000 },
@@ -104,6 +143,14 @@ export async function enqueueSendVerificationEmail(data: SendVerificationEmailJo
 }
 
 export async function enqueueSendPasswordResetEmail(data: SendPasswordResetEmailJob): Promise<void> {
+  const resetUrl = `${env.APP_WEB_URL}/reset-password?token=${encodeURIComponent(data.resetToken)}`;
+  const sent = await sendViaResend({
+    to: data.email,
+    subject: "Reset your MashupHost password",
+    text: `Reset your MashupHost password by opening this link:\n${resetUrl}\n\nThis link expires in 1 hour.`,
+    html: `<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 560px; margin: 24px auto; padding: 28px; color: #1e293b; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0;"><h2 style="color: #0f172a; margin-top: 0;">Reset your password</h2><p style="font-size: 14px; color: #475569;">We received a password reset request for <strong>${data.email}</strong>:</p><div style="text-align: center; margin: 24px 0;"><a href="${resetUrl}" style="background: #4f46e5; color: #ffffff; padding: 12px 28px; font-size: 14px; font-weight: 600; text-decoration: none; border-radius: 8px; display: inline-block;">Reset Password</a></div><p style="font-size: 12px; color: #64748b;">This link expires in 1 hour. Or copy: <a href="${resetUrl}" style="color: #4f46e5;">${resetUrl}</a></p></div>`,
+  });
+  if (sent) return;
   await emailQueue.add(JOB_NAMES.sendPasswordResetEmail, data, {
     attempts: 5,
     backoff: { type: "exponential", delay: 5000 },
